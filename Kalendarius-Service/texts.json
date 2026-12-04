@@ -1,0 +1,4 @@
+{
+	"registration": "Dear #name#,\n\nThank you for signing up with Kalendarius.\nPlease click the following link to finish the registration process and set up a password.\n\n#link#\n\nKind regards\nYour Kalendarius Team",
+	"missing_env_vars": "Fehlende Umgebungsvariablen. Bitte überprüfen Sie die Konfiguration." 
+}
