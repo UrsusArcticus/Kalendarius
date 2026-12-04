@@ -1,6 +1,6 @@
 # Kalendarius
 
-Kalendarius is a simple web based calendar and organzier application.
+Kalendarius is a simple web-based appointments and organizer application.
 
 ## Kalendarius uses Vue --- here are the Vue setup tips
 ### Recommended IDE Setup

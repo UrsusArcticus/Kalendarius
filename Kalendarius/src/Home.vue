@@ -8,10 +8,18 @@
         <font-awesome-icon :icon="logoutIcon" />
       </button>
     </div>
+    <div class="mt-8">
+      <Appointments />
+    </div>
+    <div class="mt-8">
+      <Tasks />
+    </div>
   </main>
 </template>
 
 <script setup lang="ts">
+import Appointments from './Calendar.vue'
+import Tasks from './Tasks.vue'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { faRightFromBracket as logoutIcon } from '@fortawesome/free-solid-svg-icons'

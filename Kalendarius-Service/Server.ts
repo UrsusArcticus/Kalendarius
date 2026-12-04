@@ -18,6 +18,13 @@ try {
     process.exit(1);
 }
 
+function isPublicRoute(path: string) {
+    return path === '/login'
+        || path === '/signup'
+        || /^\/signup\/[^/]+$/.test(path)
+        || path === '/create-account'
+        || /^\/user\/check\/[^/]+$/.test(path);
+}
 
 const app = new Elysia()
 	.use(cors({
@@ -29,6 +36,25 @@ const app = new Elysia()
             secret: process.env.JWT_SECRET
         })
     )
+    .derive(async ({request, jwt}) => {
+        const path = new URL(request.url).pathname;
+        const authRequired = !isPublicRoute(path);
+        if (!authRequired) return {authRequired, user_id: null};
+
+        const authorization = request.headers.get('authorization');
+        const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
+        const payload = token ? await jwt.verify(token) : false;
+        const user_id = payload && typeof payload.sub === 'string' && ObjectId.isValid(payload.sub)
+            ? new ObjectId(payload.sub)
+            : null;
+
+        return {authRequired, user_id};
+    })
+    .onBeforeHandle(({authRequired, user_id, set}) => {
+        if (!authRequired || user_id) return;
+        set.status = 401;
+        return status(false, 'invalid_token');
+    })
     .get('/login', async ({request, jwt, set}) => {
         const authorization = request.headers.get('authorization');
         const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
@@ -118,18 +144,10 @@ const app = new Elysia()
             password: t.String()
         })
     })
-    .get('/user', async ({request, jwt, set}) => {
-        const authorization = request.headers.get('authorization');
-        const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
-        const payload = token ? await jwt.verify(token) : false;
-        if (!payload || typeof payload.sub !== 'string' || !ObjectId.isValid(payload.sub)) {
-            set.status = 401;
-            return status(false, 'invalid_token');
-        }
-
+    .get('/user', async ({user_id, set}) => {
         const users_collection = dbClient.db(process.env.DB_NAME).collection('users');
         const user = await users_collection.findOne(
-            {_id: new ObjectId(payload.sub)},
+            {_id: user_id!},
             {projection: {gn: 1, sn: 1}}
         );
         if (user === null) {
@@ -138,6 +156,50 @@ const app = new Elysia()
         }
 
         return {gn: user.gn, sn: user.sn};
+    })
+    .get('/appointments', async ({user_id}) => {
+        const appointments_collection = dbClient.db(process.env.DB_NAME).collection('calendar_collection');
+        return await appointments_collection.find({user_id: user_id!}).toArray();
+    })
+    .post('/appointments', async ({user_id, body}) => {
+        const appointments_collection = dbClient.db(process.env.DB_NAME).collection('calendar_collection');
+        const result = await appointments_collection.insertOne({
+            user_id: user_id!,
+            title: body.title,
+            datetime: body.datetime,
+            duration: body.duration,
+            info: body.info
+        });
+        return status(result.acknowledged);
+    }, {
+        body: t.Object({
+            title: t.String(),
+            datetime: t.String(),
+            duration: t.Number(),
+            info: t.String()
+        })
+    })
+    .get('/tasks', async ({user_id}) => {
+        const task_collection = dbClient.db(process.env.DB_NAME).collection('task_collection');
+        return await task_collection.find({user_id: user_id!}).toArray();
+    })
+    .post('/tasks', async ({user_id, body}) => {
+        const task_collection = dbClient.db(process.env.DB_NAME).collection('task_collection');
+        const result = await task_collection.insertOne({
+            user_id: user_id!,
+            name: body.name,
+            description: body.description,
+            status: body.status,
+            priority: body.priority
+        });
+        return status(result.acknowledged);
+    }, {
+        body: t.Object({
+            name: t.String(),
+            description: t.String(),
+            status: t.Number(),
+            priority: t.Number()
+        })
     })
 	.listen(process.env.PORT)
 
