@@ -5,7 +5,7 @@
         Welcome to Kalendarius<span v-if="givenName">, {{ givenName }}</span>
       </h1>
       <button class="btn" aria-label="Logout" title="Logout" @click="handleLogout">
-        <img src="/logout.svg" alt="" class="h-5 w-5 brightness-0 invert" />
+        <font-awesome-icon :icon="logoutIcon" />
       </button>
     </div>
   </main>
@@ -14,6 +14,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { faRightFromBracket as logoutIcon } from '@fortawesome/free-solid-svg-icons'
 import { getUserData, logout } from './api/kalendarius'
 
 const router = useRouter()

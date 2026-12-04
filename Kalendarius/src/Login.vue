@@ -5,9 +5,11 @@
   		<div>
   			<h1 class="text-3xl font-bold">Kalendarius</h1>
   		</div>
-  		<input class="textbox" type="text" name="user" v-model="username">
-  		<input class="textbox" type="password" name="password" v-model="password">
-  		<button class="btn" @click="login">Login</button>
+  		<form class="grid grid-cols-1 gap-4" @submit.prevent="login">
+  			<input class="textbox" type="text" name="user" v-model="username">
+  			<input class="textbox" type="password" name="password" v-model="password">
+  			<button class="btn" type="submit">Login <font-awesome-icon :icon="loginIcon" /></button>
+  		</form>
   		<div class="h-5"></div>
   		<div>Don't have an account?</div><router-link :to="{ name: 'Signup' }"><a class="link">Signup here</a></router-link>
   	</div>
@@ -16,10 +18,14 @@
 
 <script lang="ts">
 	import axios from "axios";
+	import { faRightToBracket } from "@fortawesome/free-solid-svg-icons";
 	import { login } from "@/api/kalendarius"
-	
+
 	export default {
 		name: "Login",
+		setup() {
+			return { loginIcon: faRightToBracket }
+		},
 		data() {
 			return {
 				username: "",
