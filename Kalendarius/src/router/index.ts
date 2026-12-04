@@ -31,8 +31,10 @@ const router = createRouter({
   ],
 })
 
+const publicRoutes = new Set(["Login", "Signup", "CreateAccount"])
+
 router.beforeEach(async (to) => {
-  if (to.name !== "Home") return true
+  if (typeof to.name === "string" && publicRoutes.has(to.name)) return true
   if (await validateAuthToken()) return true
   return { name: "Login" }
 })
