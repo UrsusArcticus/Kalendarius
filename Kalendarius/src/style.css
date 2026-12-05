@@ -5,6 +5,11 @@
     cursor: pointer;
 }
 
+.btn-gray {
+	@apply bg-gray-500 text-white px-4 py-2 font-bold rounded;
+	cursor: pointer;
+}
+
 .textbox {
 	@apply border-solid border-indigo-500/50 border rounded;
 	padding: 8px;

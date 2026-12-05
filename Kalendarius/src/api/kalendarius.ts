@@ -37,7 +37,7 @@ export async function getUserData() {
 	return r.data;
 }
 
-export interface AppointmentEntry {
+export interface Appointment {
 	_id: string;
 	title: string;
 	datetime: string;
@@ -45,17 +45,10 @@ export interface AppointmentEntry {
 	info: string;
 }
 
-export async function getAppointments(): Promise<AppointmentEntry[]> {
+export async function getAppointments(): Promise<Appointment[]> {
 	const client = getApiClient();
-	const r = await client.get<AppointmentEntry[]>('/appointments');
+	const r = await client.get<Appointment[]>('/appointments');
 	return r.data;
-}
-
-export interface Appointment {
-	title: string;
-	datetime: string;
-	duration: number;
-	info: string;
 }
 
 export async function createAppointment(appointment: Appointment): Promise<{status: string}> {
@@ -64,17 +57,36 @@ export async function createAppointment(appointment: Appointment): Promise<{stat
 	return r.data;
 }
 
-export interface TaskEntry {
+export async function deleteAppointment(id: string): Promise<{status: string}> {
+	const client = getApiClient();
+	const r = await client.delete<{status: string}>(`/appointments/${id}`);
+	return r.data;
+}
+
+export interface Task {
 	_id: string;
 	name: string;
 	description: string;
 	status: number;
 	priority: number;
+	deadline: string;
 }
 
-export async function getTasks(): Promise<TaskEntry[]> {
+export async function getTasks(): Promise<Task[]> {
 	const client = getApiClient();
-	const r = await client.get<TaskEntry[]>('/tasks');
+	const r = await client.get<Task[]>('/tasks');
+	return r.data;
+}
+
+export async function createTask(task: Task): Promise<{status: string}> {
+	const client = getApiClient();
+	const r = await client.post<{status: string}>('/tasks', task);
+	return r.data;
+}
+
+export async function deleteTask(id: string): Promise<{status: string}> {
+	const client = getApiClient();
+	const r = await client.delete<{status: string}>(`/tasks/${id}`);
 	return r.data;
 }
 

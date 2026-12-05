@@ -158,11 +158,11 @@ const app = new Elysia()
         return {gn: user.gn, sn: user.sn};
     })
     .get('/appointments', async ({user_id}) => {
-        const appointments_collection = dbClient.db(process.env.DB_NAME).collection('calendar_collection');
+        const appointments_collection = dbClient.db(process.env.DB_NAME).collection('appointments_collection');
         return await appointments_collection.find({user_id: user_id!}).toArray();
     })
     .post('/appointments', async ({user_id, body}) => {
-        const appointments_collection = dbClient.db(process.env.DB_NAME).collection('calendar_collection');
+        const appointments_collection = dbClient.db(process.env.DB_NAME).collection('appointments_collection');
         const result = await appointments_collection.insertOne({
             user_id: user_id!,
             title: body.title,
@@ -179,6 +179,18 @@ const app = new Elysia()
             info: t.String()
         })
     })
+    .delete('/appointments/:id', async ({user_id, params, set}) => {
+        const appointments_collection = dbClient.db(process.env.DB_NAME).collection('appointments_collection');
+        const result = await appointments_collection.deleteOne({
+            _id: new ObjectId(params.id),
+            user_id: user_id!
+        });
+        if (result.deletedCount === 0) {
+            set.status = 404;
+            return status(false, 'appointment_not_found');
+        }
+        return status(true);
+    })
     .get('/tasks', async ({user_id}) => {
         const task_collection = dbClient.db(process.env.DB_NAME).collection('task_collection');
         return await task_collection.find({user_id: user_id!}).toArray();
@@ -189,6 +201,7 @@ const app = new Elysia()
             user_id: user_id!,
             name: body.name,
             description: body.description,
+            deadline: body.deadline,
             status: body.status,
             priority: body.priority
         });
@@ -197,9 +210,22 @@ const app = new Elysia()
         body: t.Object({
             name: t.String(),
             description: t.String(),
+            deadline: t.String(),
             status: t.Number(),
             priority: t.Number()
         })
+    })
+    .delete('/tasks/:id', async ({user_id, params, set}) => {
+        const task_collection = dbClient.db(process.env.DB_NAME).collection('task_collection');
+        const result = await task_collection.deleteOne({
+            _id: new ObjectId(params.id),
+            user_id: user_id!
+        });
+        if (result.deletedCount === 0) {
+            set.status = 404;
+            return status(false, 'task_not_found');
+        }
+        return status(true);
     })
 	.listen(process.env.PORT)
 
